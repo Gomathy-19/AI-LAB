@@ -1,0 +1,93 @@
+print("Name: Gomathy Ramakrishnan\t USN: 1WA24CS121")
+
+import math
+
+
+class Node:
+
+    def __init__(self, name, value=None, children=None):
+        self.name = name
+        self.value = value
+        self.children = children if children is not None else []
+        self.pruned = False
+
+
+def build_tree():
+
+    l1, l2 = Node("Leaf_10", 10), Node("Leaf_9", 9)
+    l3, l4 = Node("Leaf_14", 14), Node("Leaf_18", 18)
+    l5, l6 = Node("Leaf_5", 5), Node("Leaf_4", 4)
+    l7, l8 = Node("Leaf_50", 50), Node("Leaf_3", 3)
+
+
+    max_1 = Node("MAX_2_1", children=[l1, l2])
+    max_2 = Node("MAX_2_2", children=[l3, l4])
+    max_3 = Node("MAX_2_3", children=[l5, l6])
+    max_4 = Node("MAX_2_4", children=[l7, l8])
+
+
+    min_1 = Node("MIN_1_1", children=[max_1, max_2])
+    min_2 = Node("MIN_1_2", children=[max_3, max_4])
+
+
+    root = Node("Root_MAX", children=[min_1, min_2])
+    return root
+
+
+def alpha_beta(node, is_maximizing, alpha=-math.inf, beta=math.inf):
+
+    if not node.children:
+        return node.value
+
+    if is_maximizing:
+        best = -math.inf
+        for i, child in enumerate(node.children):
+            val = alpha_beta(child, False, alpha, beta)
+            best = max(best, val)
+            alpha = max(alpha, best)
+
+            if beta <= alpha:
+                for unvisited in node.children[i + 1 :]:
+                    unvisited.pruned = True
+                break
+        node.value = best
+        return best
+
+    else:
+        best = math.inf
+        for i, child in enumerate(node.children):
+            val = alpha_beta(child, True, alpha, beta)
+            best = min(best, val)
+            beta = min(beta, best)
+
+
+            if beta <= alpha:
+                for unvisited in node.children[i + 1 :]:
+                    unvisited.pruned = True
+                break
+        node.value = best
+        return best
+
+
+def print_tree(node, level=0):
+    indent = "    " * level
+    role = "MAX" if level % 2 == 0 else "MIN"
+    if not node.children:
+        role = "LEAF"
+
+    status = (
+        " [PRUNED]" if node.pruned else f" -> Value: {node.value}"
+    )
+    print(f"{indent}├── {node.name} ({role}){status}")
+
+    if not node.pruned:
+        for child in node.children:
+            print_tree(child, level + 1)
+
+
+game_tree = build_tree()
+optimal_value = alpha_beta(game_tree, is_maximizing=True)
+
+print("Constructed Game Tree After Alpha-Beta Pruning:\n")
+print_tree(game_tree)
+print(f"\nOptimal Root Value: {optimal_value}")
