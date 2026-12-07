@@ -1,0 +1,62 @@
+print("Name: Gomathy Ramakrishnan\t USN: 1WA24CS121")
+import random
+import math
+
+n = 4
+state = [2, 1, 2, 0]
+
+def heuristic(state):
+    conflicts = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            if state[i] == state[j] or abs(state[i] - state[j]) == abs(i - j):
+                conflicts += 1
+    return conflicts
+
+def print_board(state):
+    for i in range(n):
+        for j in range(n):
+            if state[i] == j:
+                print("Q", end=" ")
+            else:
+                print(".", end=" ")
+        print()
+    print()
+
+def simulated_annealing(state):
+    temperature = 100
+    cooling_rate = 0.99
+
+    while temperature > 0.01:
+        if heuristic(state) == 0:
+            return state
+
+        new_state = state[:]
+        row = random.randint(0, n - 1)
+        col = random.randint(0, n - 1)
+        new_state[row] = col
+
+        delta = heuristic(state) - heuristic(new_state)
+
+        if delta > 0 or random.random() < math.exp(delta / temperature):
+            state = new_state
+
+        temperature *= cooling_rate
+
+    if heuristic(state) == 0:
+        return state
+
+    return None
+
+print("Initial State:")
+print_board(state)
+
+solution = simulated_annealing(state)
+
+while solution is None:
+    state = [random.randint(0, n - 1) for _ in range(n)]
+    solution = simulated_annealing(state)
+
+print("Solution:")
+print_board(solution)
+print("Conflicts:", heuristic(solution))
